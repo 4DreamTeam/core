@@ -1,0 +1,85 @@
+name: Core
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  minimum-rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: "1.94.0"
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build all profiles and run the external host on Rust 1.94.0
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          rustc -V
+          cargo -V
+          cargo build --locked --lib --no-default-features
+          cargo build --locked
+          cargo build --locked --no-default-features --features web-api
+          scratch=$(mktemp -d)
+          trap 'rm -rf -- "$scratch"' EXIT
+          export FOURDT_UI_DIR="$scratch/bundle"
+          mkdir "$FOURDT_UI_DIR"
+          python3 -B -c 'import sys, os; sys.path.insert(0, "tests"); from web_bundle import fixture, write_bundle, Path; write_bundle(Path(os.environ["FOURDT_UI_DIR"]), fixture("example"))'
+          cargo build --locked --features web
+          cp target/debug/4dt target/debug/4dt-default
+          cargo build --locked --features web,serde_json/preserve_order
+          python3 -B tests/report_order.py --both target/debug/4dt-default target/debug/4dt
+          cargo run --locked --manifest-path tests/consumer/Cargo.toml --bin core-consumer
+  standalone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+          test -x "$(pg_config --bindir)/initdb"
+      - name: Build and check
+        run: |
+          cargo fmt --check
+          cargo fmt --manifest-path tests/consumer/Cargo.toml --check
+          cargo clippy --locked --release --all-targets -- -D warnings
+          cargo test --locked --release
+          cargo test --locked --release --lib --no-default-features
+          cargo test --locked --release --no-default-features --features web-api
+          cargo build --locked --release
+      - name: Documentation and examples
+        run: |
+          RUSTDOCFLAGS="-D warnings" cargo doc --locked --release --no-deps
+          python3 -B tests/docs.py --both
+          python3 -B tests/sqlite_resolution.py
+      - name: Standalone and embedded tests with disposable databases
+        run: |
+          for suite in foundation knowledge work standalone recovery cli_contract cli consumer; do
+            python3 -B "tests/$suite.py" --both
+          done
+          python3 -B tests/experiment.py --both --large --samples 10
+          python3 -B tests/scale.py --both --tasks 1000 --samples 5
+      - name: Check Web with synthetic assets
+        run: |
+          python3 -m pip install 'jsonschema>=4.18,<5'
+          scratch=$(mktemp -d)
+          trap 'rm -rf -- "$scratch"' EXIT
+          export FOURDT_UI_DIR="$scratch/bundle"
+          mkdir "$FOURDT_UI_DIR"
+          python3 -B -c 'import sys, os; sys.path.insert(0, "tests"); from web_bundle import fixture, write_bundle, Path; write_bundle(Path(os.environ["FOURDT_UI_DIR"]), fixture("example"))'
+          export CARGO_TARGET_DIR="$scratch/web-target"
+          export TEST_4DT="$CARGO_TARGET_DIR/release/4dt"
+          cargo clippy --locked --release --all-targets --features web -- -D warnings
+          cargo test --locked --release --features web
+          cargo build --locked --release --features web --bin 4dt
+          python3 -B tests/docs.py --both --web
+          python3 -B tests/web.py --both
+          python3 -B tests/processes.py
+          python3 -B tests/cli_contract.py --both
+          python3 -B tests/cli.py --both --web
+          python3 -B tests/public_api.py --both
+          python3 -B tests/structure.py --both

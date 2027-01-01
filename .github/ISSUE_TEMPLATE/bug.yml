@@ -1,0 +1,37 @@
+name: Bug report
+description: Show how to reproduce an unexpected result in Core.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a possible security issue, email [security@4dreamteam.com](mailto:security@4dreamteam.com) privately.
+        Use sample data here. Remove credentials, local Web URLs and private project content. Keep databases and backups private.
+  - type: input
+    id: version
+    attributes:
+      label: Core version or commit
+      description: Run `4dt --version` or `git rev-parse HEAD`.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the OS, interface and database. For a custom build, add the Rust version and Cargo features.
+      placeholder: Linux x86-64, CLI, SQLite
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Start with an empty project if possible. Include the smallest example that shows the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual results
+      description: What did you expect? What happened instead? Include the exact error code if available.
+    validations:
+      required: true

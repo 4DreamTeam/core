@@ -1,0 +1,59 @@
+[package]
+name = "fourdt-core"
+version = "0.1.0"
+license = "Apache-2.0"
+repository = "https://github.com/4dreamteam/core"
+description = "Local project memory, Knowledge and Work with CLI and MCP stdio"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+build = "src/build/main.rs"
+
+[lib]
+name = "fourdt_core"
+
+[[bin]]
+name = "4dt"
+path = "src/main.rs"
+required-features = ["standalone"]
+
+[features]
+web-api = ["dep:axum"]
+web = ["standalone", "web-api", "dep:anyhow", "dep:serde", "dep:serde_json", "dep:sha2", "dep:hex"]
+default = ["standalone"]
+standalone = ["dep:clap", "dep:rmcp", "tokio/io-std", "tokio/io-util"]
+
+[dependencies]
+axum = {version="0.8",optional=true,default-features=false,features=["http1","tokio","json","multipart"]}
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+flate2 = "1"
+rust-stemmers = "2"
+unicode-normalization = "0.1"
+jiff = { version = "1", default-features = false, features = ["std"] }
+clap = { version = "4", optional = true, features = ["string"] }
+pulldown-cmark = { version = "0.13", default-features = false }
+rmcp = { version = "3.17.1", optional = true, default-features = false, features = ["server"] }
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.11"
+hex = "0.4"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "sqlite", "postgres", "any"] }
+# Require bundled SQLite 3.54.1 or newer even when a host has an older lockfile.
+libsqlite3-sys = { version = ">=0.39.1, <0.41.0", default-features = false }
+tokio = { version = "1", features = ["macros", "rt"] }
+uuid = { version = "1", features = ["v4"] }
+url = "2"
+
+[build-dependencies]
+anyhow = { version = "1", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+sha2 = { version = "0.11", optional = true }
+hex = { version = "0.4", optional = true }
+
+[dev-dependencies]
+tempfile = { version = "3", default-features = false }
+
+[profile.release]
+strip = true

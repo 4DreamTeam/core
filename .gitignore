@@ -1,0 +1,10 @@
+/target/
+/tests/consumer/target/
+.env
+*.sqlite*
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
+*.4dt
+.4dt-*.tmp

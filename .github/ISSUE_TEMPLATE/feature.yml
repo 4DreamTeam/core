@@ -1,0 +1,27 @@
+name: Feature request
+description: Describe a task that Core could make easier.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use sample data and keep private project content out of the example.
+        Report possible vulnerabilities privately to [security@4dreamteam.com](mailto:security@4dreamteam.com).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Which part of Core do you use, and where do you get stuck?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What would a good result look like?
+      description: Give an example of the input and the outcome you would expect.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried?
+      description: Share any workarounds and their limitations.
